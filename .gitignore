@@ -11,3 +11,4 @@ node_modules/
 research/paper/authors.local.json
 research/paper/out/
 research-*.log
+research/business/out/
