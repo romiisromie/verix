@@ -309,7 +309,7 @@
         <div class="proj-desc">${esc([u.grade, u.city, u.goal].filter(Boolean).join(' · ') || 'опрос не пройден')}</div>
         <div class="proj-desc">${esc('Регистрация')}: ${esc(date(u.created))} · ${esc('последний визит')}: ${esc(date(u.seen))}</div>
         <div class="proj-desc">${esc('навыков')}: ${esc(u.skills)} · ${esc('переписок')}: ${esc(u.chats)}${u.public ? '' : ' · ' + esc('скрыт из рейтинга')}</div></div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="proj-score">${u.place ? '#' + esc(u.place) : '—'}</div><button type="button" class="adm-chip${u.teacher ? ' on' : ''}" onclick="vxToggleTeacher('${esc(u.uid)}', ${!u.teacher})">${esc(u.teacher ? 'Учитель ✓' : 'Сделать учителем')}</button></div></div>`;
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="proj-score">${u.place ? '#' + esc(u.place) : '—'}</div><button type="button" class="adm-chip${u.teacher ? ' on' : ''}" onclick="vxToggleTeacher('${esc(u.uid)}', ${!u.teacher})">${esc(u.teacher ? 'Учитель ✓' : 'Сделать учителем')}</button>${u.uid === (ME && ME.user && ME.user.uid) ? '' : `<button type="button" class="adm-chip adm-del" data-name="${esc(u.name || u.login || u.email)}" onclick="vxAdminDelete('${esc(u.uid)}', this.dataset.name)">${esc('Удалить')}</button>`}</div></div>`;
     const reports = d.reports.length ? `<div class="lbl" style="margin-top:12px">${esc('Жалобы')} (${esc(d.reports.length)})</div>` + d.reports.map((r) => `<div class="proj-desc">${esc(date(r.at))}: uid ${esc(r.from)} → uid ${esc(r.about)}${r.note ? ' — ' + esc(r.note) : ''}</div>`).join('') : '';
     const n = (st) => d.users.filter((u) => u.status === st).length;
     const chips = [['all', 'Все', d.total], ['login', 'Только вошли', n('login')], ['survey', 'Прошли опрос', n('survey')], ['skill', 'Проверили навык', n('skill')], ['email', 'Вход по email', d.by_email || 0], ['github', 'GitHub', d.total - (d.by_email || 0)]]
@@ -437,6 +437,28 @@
   };
   window.vxToggleTeacher = async function (uid, on) {
     try { await postJSON('/api/class', { action: 'grant', uid, on }); toast(on ? 'Роль учителя выдана' : 'Роль учителя снята'); window.vxOpenAdmin(); } catch (e) { toast(e.message); }
+  };
+
+
+  // ════════════ УДАЛЕНИЕ АККАУНТА ════════════
+  window.vxDeleteAccount = async function () {
+    const T = (x) => (window.vxT ? vxT(x) : x);
+    if (!confirm(T('Удалить аккаунт навсегда? Профиль, проверенные навыки, место в рейтинге и все переписки будут удалены. Это нельзя отменить.'))) return;
+    const word = prompt(T('Чтобы подтвердить, напиши слово УДАЛИТЬ'));
+    if (!word || word.trim().toUpperCase() !== T('УДАЛИТЬ').toUpperCase()) { toast(T('Удаление отменено')); return; }
+    try {
+      if (loggedIn()) await postJSON('/api/profile', { action: 'delete_account', confirm: 'DELETE' });
+      // данные в этом браузере тоже стираем
+      ['p', 'skills', 'matches', 'apps', 'xp_log', 'session', 'account', 'roadmap', 'opp_filter', 'rm_hours'].forEach((k) => store.del(k));
+      try { localStorage.clear(); } catch (e) { /* ничего */ }
+      alert(T('Аккаунт удалён. Спасибо, что пользовался Verix.'));
+      location.href = '/';
+    } catch (e) { toast(e.message); }
+  };
+  window.vxAdminDelete = async function (uid, name) {
+    const T = (x) => (window.vxT ? vxT(x) : x);
+    if (!confirm(T('Удалить аккаунт навсегда?') + ' ' + name)) return;
+    try { await postJSON('/api/class', { action: 'delete_user', uid }); toast(T('Аккаунт удалён')); window.vxOpenAdmin(); } catch (e) { toast(e.message); }
   };
 
   // ── запуск ──

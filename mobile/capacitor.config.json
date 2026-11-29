@@ -1,0 +1,22 @@
+{
+  "appId": "kz.verix.app",
+  "appName": "Verix",
+  "webDir": "www",
+  "server": {
+    "url": "https://verix-khaki.vercel.app",
+    "allowNavigation": ["verix-khaki.vercel.app", "github.com", "*.github.com"],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "backgroundColor": "#fffaf0"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#fffaf0",
+      "showSpinner": false
+    }
+  }
+}

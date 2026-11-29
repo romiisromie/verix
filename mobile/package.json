@@ -1,0 +1,21 @@
+{
+  "name": "verix-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "iOS-приложение Verix (Capacitor): открывает verix-khaki.vercel.app в нативной оболочке",
+  "scripts": {
+    "assets": "capacitor-assets generate --ios",
+    "sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}

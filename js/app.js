@@ -80,6 +80,8 @@ function openEditProfile(){
       <button class="outline-btn" style="margin-top:0;" onclick="vxOnboarding()">Пройти опрос заново</button>
       <button class="outline-btn danger-btn" style="margin-top:0;" onclick="if(confirm('Сбросить профиль к стандартному?')){store.del('p');renderProfile();closeModal();toast('Сброшено');}">Сбросить профиль</button>
       <button class="outline-btn" style="margin-top:0;" onclick="logout()">Выйти из аккаунта</button>
+      <button class="outline-btn danger-btn" style="margin-top:0;" onclick="vxDeleteAccount()">Удалить аккаунт</button>
+      <div class="hint" style="text-align:center;"><a href="/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a> · <a href="/support.html" target="_blank" rel="noopener">Поддержка</a></div>
     </div>`;
 
   document.getElementById('modal-overlay').classList.add('show');

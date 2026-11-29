@@ -434,3 +434,36 @@ test("кабинет учителя: роль от админа, класс по
   assert.equal(s, 403);
   delete process.env.ADMIN_LOGINS;
 });
+
+test("удаление аккаунта: стираются профиль, навыки, рейтинг, переписки и email", async () => {
+  process.env.ADMIN_LOGINS = "ramina";
+  let r = await social.authEmail(emailReq({ mode: "register", email: "del@gmail.com", password: "secret12" }));
+  const uid = db.get("email:del@gmail.com");
+  const sess = r.headers.get("set-cookie").split(";")[0];
+  const asDel = (body) => new Request("https://verix.test/api/x", { method: "POST", headers: { cookie: sess, "content-type": "application/json" }, body: JSON.stringify(body) });
+  db.set("user:2", new Map([["login", "rakhat"]]));
+  await social.saveProfile(asDel({ name: "Тест", grade: "11 класс" }));
+  await social.chat(asDel({ action: "send", with: "2", text: "привет" }));
+  assert.ok(db.has(`chat:2:${uid}`) || db.has(`chat:${uid}:2`));
+  // без подтверждения — нельзя
+  let [s] = await call(social.saveProfile, asDel({ action: "delete_account" }));
+  assert.equal(s, 400);
+  [s] = await call(social.saveProfile, asDel({ action: "delete_account", confirm: "DELETE" }));
+  assert.equal(s, 200);
+  for (const k of [`user:${uid}`, `profile:${uid}`, "email:del@gmail.com", `chat:2:${uid}`, `chat:${uid}:2`]) assert.equal(db.has(k), false, k);
+  assert.equal((db.get("threads:2") || new Map()).has(uid), false);
+  // с тем же email можно зарегистрироваться заново
+  r = await social.authEmail(emailReq({ mode: "register", email: "del@gmail.com", password: "newpass1" }));
+  assert.equal((await r.json()).created, true);
+  // админ удаляет чужой аккаунт, но не себя; не-админ не может
+  db.set("user:1", new Map([["login", "ramina"]]));
+  db.set("user:7", new Map([["login", "spam"]]));
+  [s] = await call(social.classApi, as("2", "rakhat", { action: "delete_user", uid: "7" }));
+  assert.equal(s, 403);
+  [s] = await call(social.classApi, as("1", "ramina", { action: "delete_user", uid: "1" }));
+  assert.equal(s, 400);
+  [s] = await call(social.classApi, as("1", "ramina", { action: "delete_user", uid: "7" }));
+  assert.equal(s, 200);
+  assert.equal(db.has("user:7"), false);
+  delete process.env.ADMIN_LOGINS;
+});

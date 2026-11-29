@@ -1,0 +1,58 @@
+# Сборка iOS-приложения Verix в облаке Codemagic (Mac не нужен) и отправка в TestFlight / App Store Connect.
+# Перед первым запуском (один раз, в Codemagic):
+#   1) Teams → Integrations → Developer Portal → добавить ключ App Store Connect API под именем "Verix ASC".
+#   2) В переменной APP_STORE_APPLE_ID ниже указать Apple ID приложения из App Store Connect (App Information → Apple ID).
+workflows:
+  ios-appstore:
+    name: Verix iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Verix ASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: kz.verix.app
+      vars:
+        BUNDLE_ID: kz.verix.app
+        APP_STORE_APPLE_ID: 0000000000
+        XCODE_WORKSPACE: mobile/ios/App/App.xcworkspace
+        XCODE_SCHEME: App
+        MARKETING_VERSION: "1.0.0"
+      node: 20
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events: []   # запускается вручную кнопкой Start new build
+    scripts:
+      - name: Установить Capacitor
+        working_directory: mobile
+        script: npm install
+      - name: Создать iOS-проект
+        working_directory: mobile
+        script: |
+          if [ ! -d ios ]; then npx cap add ios --packagemanager CocoaPods; fi
+          npx capacitor-assets generate --ios
+          npx cap sync ios
+      - name: Настройки приложения (Info.plist)
+        script: |
+          PLIST=mobile/ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Verix" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
+      - name: Подпись (сертификат и профиль Codemagic берёт из App Store Connect сам)
+        script: xcode-project use-profiles
+      - name: Версия и номер сборки
+        script: |
+          cd mobile/ios/App
+          agvtool new-marketing-version "$MARKETING_VERSION"
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $((LATEST + 1))
+      - name: Собрать .ipa
+        script: xcode-project build-ipa --workspace "$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

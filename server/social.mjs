@@ -187,8 +187,44 @@ async function loadProfile(uid) {
   return { ...DEFAULT_PROFILE, ...(parse(await kv("GET", `profile:${uid}`)) || {}) };
 }
 
+// Полное удаление аккаунта и всех данных (требование App Store 5.1.1(v) и право ученика)
+export async function deleteAccount(uid) {
+  const [user, threads, myClass, ownClasses] = await Promise.all([
+    kv("HGETALL", `user:${uid}`), kv("ZRANGE", `threads:${uid}`, 0, -1),
+    kv("GET", `student_class:${uid}`), kv("SMEMBERS", `teacher_classes:${uid}`),
+  ]);
+  const h = {}; for (let i = 0; i < (user || []).length; i += 2) h[user[i]] = user[i + 1];
+  const cmds = [
+    ["DEL", `user:${uid}`], ["DEL", `profile:${uid}`], ["DEL", `skills:${uid}`], ["DEL", `threads:${uid}`],
+    ["DEL", `unread:${uid}`], ["DEL", `blocked:${uid}`], ["DEL", `student_class:${uid}`], ["DEL", `teacher_classes:${uid}`],
+    ["ZREM", "rank", uid], ["ZREM", "users", uid], ["SREM", "teachers", uid],
+  ];
+  if (h.email) cmds.push(["DEL", `email:${h.email}`]);
+  if (h.login) cmds.push(["DEL", `login:${h.login.toLowerCase()}`]);
+  if (myClass) cmds.push(["SREM", `class_members:${myClass}`, uid]);
+  // переписки удаляются у обоих: сообщения ученика не остаются в базе
+  for (const other of threads || []) {
+    const key = pair(uid, other);
+    cmds.push(["DEL", `chat:${key}`], ["ZREM", `threads:${other}`, uid], ["HDEL", `unread:${other}`, uid],
+      ["DEL", `hidden:${uid}:${key}`], ["DEL", `hidden:${other}:${key}`], ["DEL", `cleared:${uid}:${key}`], ["DEL", `cleared:${other}:${key}`]);
+  }
+  // классы учителя удаляются, ученики просто выходят из них
+  for (const code of ownClasses || []) {
+    const members = (await kv("SMEMBERS", `class_members:${code}`)) || [];
+    members.forEach((m) => cmds.push(["DEL", `student_class:${m}`]));
+    cmds.push(["DEL", `class_members:${code}`], ["DEL", `class:${code}`]);
+  }
+  await pipeline(cmds);
+  return { ok: true };
+}
+
 export const saveProfile = api(async (request, body) => {
   const u = requireUser(request);
+  if (body?.action === "delete_account") {
+    if (body.confirm !== "DELETE") throw new HttpError(400, "Подтверди удаление");
+    await deleteAccount(u.uid);
+    return { ok: true, deleted: true };
+  }
   const p = cleanProfile(body);
   await kv("SET", `profile:${u.uid}`, JSON.stringify(p));
   await updateRank(u.uid, p);
@@ -559,6 +595,14 @@ export const classApi = api(async (request, body) => {
   }
 
   // ── администратор выдаёт роль учителя ──
+  if (action === "delete_user") {
+    // администратор удаляет тестовый или нарушающий правила аккаунт
+    if (!isAdmin(u)) throw new HttpError(403, "Нет доступа");
+    const id = str(body.uid, 30);
+    if (!validUid(id) || id === u.uid) throw new HttpError(400, "Нельзя удалить этот аккаунт");
+    await deleteAccount(id);
+    return { ok: true };
+  }
   if (action === "grant") {
     if (!isAdmin(u)) throw new HttpError(403, "Нет доступа");
     const id = str(body.uid, 30);

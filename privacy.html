@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verix — политика конфиденциальности</title>
+<meta name="description" content="Какие данные хранит Verix, зачем и как их удалить.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root{--ink:#1d1b2f;--bg:#fffaf0;--accent:#3b5bfd;--muted:#5b5870;--card:#fff}
+  @media (prefers-color-scheme:dark){:root{--ink:#f2f0ff;--bg:#16141f;--accent:#8ea2ff;--muted:#b9b5cc;--card:#211e2d}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:28px 0 8px}h3{font-size:16px;margin:18px 0 4px}
+  a{color:var(--accent)}
+  .langs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+  .langs a{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;text-decoration:none;color:var(--ink);font-weight:700}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0}
+  .muted{color:var(--muted);font-size:14px}
+  ul{padding-left:20px}
+  section{scroll-margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <a href="/" class="muted">← Verix</a>
+  <h1>Политика конфиденциальности</h1>
+  <div class="muted">Обновлено 29 ноября 2026 г. · Құпиялық саясаты · Privacy Policy</div>
+  <nav class="langs" aria-label="Язык"><a href="#ru">Русский</a><a href="#kk">Қазақша</a><a href="#en">English</a></nav>
+
+  <section id="ru" lang="ru">
+    <div class="card">Коротко: Verix хранит только то, что нужно для работы платформы. Мы не продаём данные, не показываем рекламу и не следим за тобой. Удалить аккаунт и все данные можно в любой момент: Профиль → Редактировать → «Удалить аккаунт».</div>
+    <h2>Какие данные мы храним</h2>
+    <ul>
+      <li><b>Аккаунт.</b> При входе через GitHub — твой логин, имя и номер аккаунта GitHub (токен доступа GitHub не сохраняется). При входе по email — адрес почты и пароль в виде надёжного хеша (scrypt); сам пароль нигде не хранится.</li>
+      <li><b>Профиль.</b> Имя, класс, город, цель, интересы и настройки приватности, которые ты указал сам.</li>
+      <li><b>Проверенные навыки.</b> Ссылка на твой публичный репозиторий GitHub, баллы и уровень от SkillProof.</li>
+      <li><b>Сообщения.</b> Переписки с другими учениками (до 200 последних сообщений в каждой).</li>
+      <li><b>Класс.</b> Если ты сам ввёл код класса — к какому классу учителя ты присоединился.</li>
+      <li><b>Технические данные.</b> Дата регистрации и последнего визита. Анонимная статистика посещений (Vercel Web Analytics) — без cookies и без личных данных.</li>
+      <li><b>В браузере.</b> XP, роадмап, сохранённые возможности и язык интерфейса хранятся на твоём устройстве (localStorage).</li>
+    </ul>
+    <h2>Зачем</h2>
+    <ul>
+      <li>чтобы ты мог входить в аккаунт с любого устройства;</li>
+      <li>чтобы показывать твой профиль, проверенные навыки и место в рейтинге;</li>
+      <li>чтобы работали чат, подбор возможностей и кабинет учителя;</li>
+      <li>чтобы защищать сервис от спама и злоупотреблений (лимиты, жалобы, блокировки).</li>
+    </ul>
+    <h2>Кто видит твои данные</h2>
+    <ul>
+      <li><b>Другие ученики</b> видят в рейтинге только твоё место, имя и балл. Если снять галочку «Показывать меня в рейтинге» — тебя там нет. Писать тебе можно, только если включено «Разрешить ученикам писать мне».</li>
+      <li><b>Учитель</b> видит твоё имя, класс, проверенные навыки, баллы и последний визит — только если ты сам ввёл код его класса. Сообщения и пароль он не видит. Выйти из класса можно в любой момент.</li>
+      <li><b>Администраторы Verix</b> видят список аккаунтов (имя, способ входа, email или логин GitHub, класс, город, активность) и жалобы — чтобы поддерживать порядок.</li>
+    </ul>
+    <h2>Сторонние сервисы</h2>
+    <ul>
+      <li><b>Vercel</b> — хостинг сайта и серверных функций.</li>
+      <li><b>Upstash (Redis)</b> — база данных аккаунтов, рейтинга и чата.</li>
+      <li><b>GitHub</b> — вход и чтение данных публичного репозитория для SkillProof.</li>
+      <li><b>Groq</b> — модель ИИ. Ей передаются сведения о публичном репозитории (структура, код, история) для оценки, а при нажатии «Перевести» — текст одного сообщения. Имя, email и пароль ИИ не передаются.</li>
+    </ul>
+    <h2>Сколько хранятся данные</h2>
+    <p>Пока у тебя есть аккаунт. После удаления аккаунта профиль, навыки, место в рейтинге, переписки (у обоих собеседников) и членство в классах удаляются из базы сразу.</p>
+    <h2>Твои права</h2>
+    <ul>
+      <li>посмотреть и изменить свои данные — в профиле;</li>
+      <li>скрыть себя из рейтинга и отключить сообщения;</li>
+      <li>удалить отдельные сообщения или очистить чат;</li>
+      <li>удалить аккаунт полностью — Профиль → Редактировать → «Удалить аккаунт».</li>
+    </ul>
+    <h2>Дети</h2>
+    <p>Verix создан для школьников 8–11 классов. Если тебе меньше 16 лет, пользуйся Verix с согласия родителей. Не публикуй в профиле и в чате телефон, адрес и пароли.</p>
+    <h2>Безопасность</h2>
+    <p>Соединение защищено HTTPS, пароли хранятся только в виде хеша, сессия — в защищённой cookie, ключ ИИ находится только на сервере. Сервис проверен по методикам OWASP Top 10 и OWASP LLM Top 10.</p>
+    <h2>Контакты</h2>
+    <p>Вопросы о данных и просьбы об удалении — на странице <a href="/support.html">поддержки</a>.</p>
+  </section>
+
+  <section id="kk" lang="kk">
+    <h1>Құпиялық саясаты</h1>
+    <div class="card">Қысқаша: Verix тек платформа жұмысына қажетті деректерді сақтайды. Біз деректерді сатпаймыз, жарнама көрсетпейміз және сені бақыламаймыз. Аккаунтты және барлық деректі кез келген уақытта жоюға болады: Профиль → Өңдеу → «Аккаунтты жою».</div>
+    <h2>Қандай деректер сақталады</h2>
+    <ul>
+      <li><b>Аккаунт.</b> GitHub арқылы кірсең — GitHub логинің, атың және аккаунт нөмірі (GitHub кіру токені сақталмайды). Email арқылы кірсең — пошта мекенжайы және құпиясөздің сенімді хеші (scrypt); құпиясөздің өзі еш жерде сақталмайды.</li>
+      <li><b>Профиль.</b> Өзің көрсеткен аты-жөнің, сыныбың, қалаң, мақсатың, қызығушылықтарың және құпиялық баптаулары.</li>
+      <li><b>Тексерілген дағдылар.</b> Ашық GitHub репозиторийіңнің сілтемесі, SkillProof ұпайлары мен деңгейі.</li>
+      <li><b>Хабарламалар.</b> Басқа оқушылармен хат алмасу (әрқайсысында соңғы 200 хабарламаға дейін).</li>
+      <li><b>Сынып.</b> Сынып кодын өзің енгізсең — қай мұғалімнің сыныбына қосылғаның.</li>
+      <li><b>Техникалық деректер.</b> Тіркелу және соңғы кіру күні. Анонимді кіру статистикасы (Vercel Web Analytics) — cookies-сыз және жеке деректерсіз.</li>
+    </ul>
+    <h2>Кім көреді</h2>
+    <ul>
+      <li><b>Басқа оқушылар</b> рейтингте тек орныңды, атыңды және ұпайыңды көреді.</li>
+      <li><b>Мұғалім</b> сынып кодын өзің енгізсең ғана атыңды, сыныбыңды, тексерілген дағдыларыңды, ұпайларыңды және соңғы кіруіңді көреді. Хабарламалар мен құпиясөзді көрмейді.</li>
+      <li><b>Verix әкімшілері</b> тәртіпті сақтау үшін аккаунттар тізімі мен шағымдарды көреді.</li>
+    </ul>
+    <h2>Сенің құқықтарың</h2>
+    <p>Деректеріңді профильде көріп, өзгерте аласың; рейтингтен жасырынып, хабарламаларды өшіре аласың; аккаунтты толық жоя аласың. Жойғаннан кейін профиль, дағдылар, рейтингтегі орын, хат алмасулар және сыныптағы мүшелік дереу жойылады.</p>
+    <h2>Балалар</h2>
+    <p>Verix 8–11 сынып оқушыларына арналған. Егер 16 жасқа толмасаң, Verix-ті ата-анаңның келісімімен пайдалан.</p>
+    <h2>Байланыс</h2>
+    <p>Деректер туралы сұрақтар — <a href="/support.html">қолдау</a> бетінде.</p>
+  </section>
+
+  <section id="en" lang="en">
+    <h1>Privacy Policy</h1>
+    <div class="card">In short: Verix stores only what the platform needs to work. We don’t sell data, show ads or track you. You can delete your account and all data at any time: Profile → Edit → “Delete account”.</div>
+    <h2>What we store</h2>
+    <ul>
+      <li><b>Account.</b> With GitHub sign-in: your GitHub login, name and account ID (the GitHub access token is not stored). With email sign-in: your email address and a strong hash of your password (scrypt); the password itself is never stored.</li>
+      <li><b>Profile.</b> Name, grade, city, goal, interests and privacy settings you entered.</li>
+      <li><b>Verified skills.</b> The link to your public GitHub repository and the SkillProof scores and level.</li>
+      <li><b>Messages.</b> Conversations with other students (up to the last 200 messages in each).</li>
+      <li><b>Class.</b> Which teacher’s class you joined, only if you entered the class code yourself.</li>
+      <li><b>Technical data.</b> Sign-up and last-visit dates. Anonymous visit statistics (Vercel Web Analytics) without cookies or personal data.</li>
+      <li><b>On your device.</b> XP, roadmap, saved opportunities and interface language are stored in your browser (localStorage).</li>
+    </ul>
+    <h2>Who can see your data</h2>
+    <ul>
+      <li><b>Other students</b> see only your place, name and score in the ranking, and nothing if you hide yourself.</li>
+      <li><b>A teacher</b> sees your name, grade, verified skills, scores and last visit only if you entered their class code. They can’t see your messages or password.</li>
+      <li><b>Verix administrators</b> see the list of accounts and reports to keep the service safe.</li>
+    </ul>
+    <h2>Third-party services</h2>
+    <p>Vercel (hosting), Upstash Redis (database), GitHub (sign-in and public repository data), Groq (AI model: receives public repository data for scoring and, when you tap “Translate”, the text of that one message; never your name, email or password).</p>
+    <h2>Retention and deletion</h2>
+    <p>Data is kept while you have an account. When you delete your account, your profile, skills, ranking place, conversations (for both participants) and class membership are removed immediately.</p>
+    <h2>Children</h2>
+    <p>Verix is made for students in grades 8–11. If you are under 16, use Verix with your parents’ permission.</p>
+    <h2>Contact</h2>
+    <p>Questions about your data: see the <a href="/support.html">support page</a>.</p>
+  </section>
+</main>
+</body>
+</html>

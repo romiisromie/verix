@@ -123,6 +123,12 @@ npm test           # автотесты
 | `ADMIN_LOGINS` | логины GitHub администраторов через запятую |
 | `GROQ_MODEL`, `GROQ_FALLBACK_MODEL` | необязательно: другие модели |
 
+## iOS-приложение (App Store)
+
+Папка [`mobile/`](mobile) — оболочка Capacitor, которая открывает Verix как приложение (`kz.verix.app`). Сборка идёт в облаке [Codemagic](https://codemagic.io) по файлу [`codemagic.yaml`](codemagic.yaml), Mac не нужен: Codemagic создаёт iOS-проект, подписывает его ключом App Store Connect API и отправляет в TestFlight. Иконку и заставку создаёт `python mobile/make_assets.py`.
+
+Для App Store в приложении есть удаление аккаунта (Профиль → Редактировать), [политика конфиденциальности](https://verix-khaki.vercel.app/privacy.html) и [поддержка](https://verix-khaki.vercel.app/support.html).
+
 ## Лицензия
 
 © 2026 Ramina Ibraimova, Rakhat Berdikul. Все права защищены — см. [LICENSE](LICENSE).
