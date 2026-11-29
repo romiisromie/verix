@@ -15,7 +15,7 @@ workflows:
         bundle_identifier: kz.verix.app
       vars:
         BUNDLE_ID: kz.verix.app
-        APP_STORE_APPLE_ID: 0000000000
+        APP_STORE_APPLE_ID: 6840626935
         XCODE_WORKSPACE: mobile/ios/App/App.xcworkspace
         XCODE_SCHEME: App
         MARKETING_VERSION: "1.0.0"
