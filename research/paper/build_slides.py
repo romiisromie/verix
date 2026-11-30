@@ -137,10 +137,17 @@ text(s, 21.3, 3.8, 11.6, 13, ["**1.** Ученик вставляет ссылк
 
 # 5. Демонстрация
 s = slide("Verix уже работает", f"5 / {TOTAL}")
-shots = [("02_profile.png", "Профиль и скор"), ("03_skillproof.png", "SkillProof по коду"), ("04_talentmatch.png", "Реальные возможности"), ("08_task_guide.png", "Роадмап и курсы")]
+# Свежие экраны с рабочего сайта (research/fig/screens_live, не в git), иначе — экраны из работы
+LIVE = FIG / "screens_live"
+if (LIVE / "1_profile.png").exists():
+    shots = [(LIVE / "1_profile.png", "Профиль и скор"), (LIVE / "2_skillproof.png", "SkillProof: 78 баллов"),
+             (LIVE / "3_rankings.png", "Рейтинг и мой класс"), (LIVE / "4_edupath.png", "Роадмап EduPath")]
+else:
+    shots = [(FIG / "screens" / f, c) for f, c in [("02_profile.png", "Профиль и скор"), ("03_skillproof.png", "SkillProof по коду"),
+                                                    ("04_talentmatch.png", "Реальные возможности"), ("08_task_guide.png", "Роадмап и курсы")]]
 for i, (f, cap) in enumerate(shots):
     x = 1.5 + i * 7.9
-    pic(s, FIG / "screens" / f, x + 0.6, 3.6, h=12.0)
+    pic(s, f, x + 0.6, 3.6, h=12.0)
     text(s, x, 15.8, 7.4, 1.2, cap, size=14, bold=True, align=PP_ALIGN.CENTER)
 text(s, 1.5, 17.1, 28, 1, "Казахский · русский · английский · вход через GitHub и email · рейтинг · чат · кабинет учителя", size=12, color=BLUE)
 
