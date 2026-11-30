@@ -467,3 +467,21 @@ test("удаление аккаунта: стираются профиль, на
   assert.equal(db.has("user:7"), false);
   delete process.env.ADMIN_LOGINS;
 });
+
+test("SkillProof: оценка из базы на сутки и запасная при исчерпанном лимите AI", async () => {
+  const { skillproof } = await import("../server/score.mjs");
+  const value = { overall_score: 77, level_name: "Продвинутый", scored_by: "code" };
+  db.set("sp:ru|Web|https://github.com/aru/site", JSON.stringify({ at: Date.now(), value }));
+  const r = await skillproof({ skill: "Web", repo: "https://github.com/aru/site", description: "" });
+  assert.equal(r.overall_score, 77);
+  assert.equal(r.cached, true);
+  // старая оценка (2 дня) — сначала пробуем AI; если он недоступен, показываем её с пометкой stale
+  db.set("sp:ru|Web|https://github.com/aru/old", JSON.stringify({ at: Date.now() - 2 * 86_400_000, value }));
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).includes("api.github.com") ? new Response("{}", { status: 503 }) : realFetch(url, init));
+  try {
+    const s = await skillproof({ skill: "Web", repo: "https://github.com/aru/old", description: "" });
+    assert.equal(s.stale, true);
+    assert.equal(s.overall_score, 77);
+  } finally { globalThis.fetch = realFetch; }
+});

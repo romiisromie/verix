@@ -3,6 +3,7 @@
 import { HttpError, clamp, str, groqJSON, makeHandler, LANG_NOTE, lang as pickLang } from "./groq.mjs";
 import { repoEvidence } from "./github.mjs";
 import { recordProof } from "./social.mjs";
+import { kv, kvReady, json as parse } from "./kv.mjs";
 
 const SKILLS = ["React", "Python", "ML/AI", "Design", "Data", "Web"];
 const LEVELS = ["Новичок", "Средний", "Продвинутый", "Эксперт"];
@@ -86,6 +87,7 @@ export function validate(body) {
 // Кэш готовых оценок (протокол v2, проверка по коду): повторная проверка того же репозитория
 // в течение часа не тратит суточный лимит AI и даёт ту же оценку. Замеры (v1) не кэшируются.
 const RESULT_TTL = 60 * 60_000;
+const DB_TTL = 24 * 60 * 60_000;
 const results = new Map();
 
 export async function skillproof(body, request) {
@@ -96,10 +98,22 @@ export async function skillproof(body, request) {
   let value;
   if (hit && Date.now() - hit.at < RESULT_TTL) value = { ...hit.value, cached: true };
   else {
-    value = await score({ skill, description, repo, strict, lang, protocol });
-    if (cacheKey) {
-      if (results.size > 500) results.clear();
-      results.set(cacheKey, { at: Date.now(), value });
+    // Кэш в базе живёт дольше (сутки) и общий для всех серверов: повтор проверки не тратит лимит AI
+    const stored = cacheKey && kvReady() ? await kv("GET", `sp:${cacheKey}`).then(parse).catch(() => null) : null;
+    if (stored && Date.now() - stored.at < DB_TTL) value = { ...stored.value, cached: true };
+    else {
+      try {
+        value = await score({ skill, description, repo, strict, lang, protocol });
+      } catch (err) {
+        // AI временно недоступен или кончился суточный лимит — показываем последнюю оценку этого же репозитория (до 7 дней)
+        if (stored && (err.status === 429 || err.status >= 500)) value = { ...stored.value, cached: true, stale: true };
+        else throw err;
+      }
+      if (cacheKey && !value.stale) {
+        if (results.size > 500) results.clear();
+        results.set(cacheKey, { at: Date.now(), value });
+        if (kvReady()) await kv("SET", `sp:${cacheKey}`, JSON.stringify({ at: Date.now(), value }), "EX", 7 * 86_400).catch(() => {});
+      }
     }
   }
   // Вошёл через GitHub и проверил СВОЙ репозиторий → навык сохраняется на сервере и идёт в рейтинг
