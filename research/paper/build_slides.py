@@ -1,6 +1,7 @@
 """Презентация для защиты (7 минут, 2 автора) в стиле Verix. Запуск: python research/paper/build_slides.py
 Личные данные — из research/paper/authors.local.json (не в git). Файл: research/paper/out/Verix_презентация.pptx"""
 import json
+import os
 from pathlib import Path
 
 import qrcode
@@ -11,7 +12,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Emu, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-FIG = ROOT / "fig"
+LANG = os.environ.get("VX_LANG", "ru")
+FIG = ROOT / "fig" / "kk" if LANG == "kk" else ROOT / "fig"
 OUT = Path(__file__).parent / "out"; OUT.mkdir(exist_ok=True)
 R = json.loads((ROOT / "data/results.json").read_text(encoding="utf-8"))
 A = json.loads((Path(__file__).parent / "authors.local.json").read_text(encoding="utf-8"))
@@ -138,12 +140,12 @@ text(s, 21.3, 3.8, 11.6, 13, ["**1.** Ученик вставляет ссылк
 # 5. Демонстрация
 s = slide("Verix уже работает", f"5 / {TOTAL}")
 # Свежие экраны с рабочего сайта (research/fig/screens_live, не в git), иначе — экраны из работы
-LIVE = FIG / "screens_live"
+LIVE = ROOT / "fig" / "screens_live"
 if (LIVE / "1_profile.png").exists():
     shots = [(LIVE / "1_profile.png", "Профиль и скор"), (LIVE / "2_skillproof.png", "SkillProof: 78 баллов"),
              (LIVE / "3_rankings.png", "Рейтинг и мой класс"), (LIVE / "4_edupath.png", "Роадмап EduPath")]
 else:
-    shots = [(FIG / "screens" / f, c) for f, c in [("02_profile.png", "Профиль и скор"), ("03_skillproof.png", "SkillProof по коду"),
+    shots = [(ROOT / "fig" / "screens" / f, c) for f, c in [("02_profile.png", "Профиль и скор"), ("03_skillproof.png", "SkillProof по коду"),
                                                     ("04_talentmatch.png", "Реальные возможности"), ("08_task_guide.png", "Роадмап и курсы")]]
 for i, (f, cap) in enumerate(shots):
     x = 1.5 + i * 7.9
@@ -185,7 +187,7 @@ items = [("Аудит OWASP", "Top 10 и LLM Top 10: защита от CSRF, CSP
          ("Дети", "В рейтинге только имя и балл; можно скрыться и отключить сообщения"),
          ("Чат", "Блокировка, жалобы, удаление сообщений и чата"),
          ("Удаление", "Аккаунт и все данные удаляются одной кнопкой"),
-         ("Тесты", "38 автотестов проверяют вход, рейтинг, чат и кабинет учителя")]
+         ("Тесты", "39 автотестов проверяют вход, рейтинг, чат и кабинет учителя")]
 for i, (k, v) in enumerate(items):
     x = 1.5 + (i % 3) * 10.5; y = 4.0 + (i // 3) * 6.4
     card(s, x, y, 10.0, 5.8, GREEN if i in (0, 4) else WHITE)
@@ -231,6 +233,27 @@ text(s, 1.5, 8.2, 20, 6, ["Попробуйте Verix прямо сейчас:",
 card(s, 23.0, 3.6, 9.6, 10.0)
 pic(s, qp, 23.5, 4.0, w=8.6)
 
-out = OUT / "Verix_презентация.pptx"
+if LANG == "kk":
+    # перевод на казахский: готовые тексты из i18n_kk_slides.json, строки с личными данными — из authors.local.json
+    KKS = json.loads((Path(__file__).parent / "i18n_kk_slides.json").read_text(encoding="utf-8"))
+    KKS.update({
+        f" Ибраимова Рамина, {A['RAKHAT_FULL']}, {A['CLASS']} класс": f" Ибраимова Рамина, {A['RAKHAT_FULL']}, {A['CLASS']} сынып",
+        f"{A['SCHOOL_SHORT']}, г. Алматы": f"{A['SCHOOL_KZ']}, Алматы қ.",
+        "Секция «Информатика» · РКНП 2026–2027": "«Информатика» секциясы · Ғылыми жобалар байқауы 2026–2027",
+    })
+    missing = []
+    for sl in prs.slides:
+        for sh in sl.shapes:
+            if not sh.has_text_frame:
+                continue
+            for pa in sh.text_frame.paragraphs:
+                for run in pa.runs:
+                    if run.text in KKS:
+                        run.text = KKS[run.text]
+                    elif any("а" <= ch.lower() <= "я" for ch in run.text) and run.text.strip() not in (A["TEACHER"], f"Ибраимова Рамина · {A['RAKHAT_FULL']}"):
+                        missing.append(run.text)
+    if missing:
+        print("НЕТ ПЕРЕВОДА:", missing)
+out = OUT / ("Verix_презентация_каз.pptx" if LANG == "kk" else "Verix_презентация.pptx")
 prs.save(out)
 print("ok", out)

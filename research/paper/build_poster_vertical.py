@@ -7,10 +7,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 import matplotlib.image as mpimg
+import sys
+sys.path.insert(0, str(Path(__file__).parent))
+from tr_kk import tr, LANG, finish
 
 ROOT = Path(__file__).resolve().parents[1]
 R = json.loads((ROOT / "data/results.json").read_text(encoding="utf-8"))
-FIG, OUT = ROOT / "fig", Path(__file__).parent / "out"; OUT.mkdir(exist_ok=True)
+FIG, OUT = (ROOT / "fig" / "kk" if LANG == "kk" else ROOT / "fig"), Path(__file__).parent / "out"; OUT.mkdir(exist_ok=True)
 num = lambda x: str(x).replace(".", ",")
 pf = lambda p: "p < 0,001" if p < 0.001 else f"p = {p:.3f}".replace(".", ",")
 spc, bs = R["spearman_complexity_index"], R["by_stratum"]
@@ -20,6 +23,8 @@ CM = 1 / 2.54
 plt.rcParams.update({"font.family": "DejaVu Sans"})
 fig = plt.figure(figsize=(W * CM, H * CM))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+_ax_text = ax.text
+ax.text = lambda x, y, s, *a, **k: _ax_text(x, y, tr(s), *a, **k)
 BLUE, INK, NL = "#2f6bff", "#0f172a", "\n"
 PT_CM = 2.54 / 72  # высота пункта в см
 
@@ -29,7 +34,7 @@ def wrap(s, width):
 
 
 def text(x, y, s, width, size=28, weight="normal"):
-    t = wrap(s, width)
+    t = wrap(tr(s), width)
     ax.text(x, y, t, fontsize=size, va="top", color=INK, linespacing=1.35, weight=weight)
     return (t.count(NL) + 1) * size * PT_CM * 1.35  # высота блока в см
 
@@ -76,7 +81,7 @@ panel(y, h, "1. Проблема и цель"); y -= h + GAP
 start = y
 hb = text(3.5, y - 5.5, "Аналоги: LinkedIn — самоописание; GitHub — данные без оценки; LeetCode — короткие задачи; сертификаты — факт курса. "
           "SkillProof: факты из GitHub (файлы, коммиты, авторы, тесты, CI, README) → строгая рубрика и JSON-схема → данные ученика как недоверенные → балл 0–100.", WR)
-hi = image(FIG / "fig5_arch.png", 16, y - 6.5 - hb, W - 32)
+hi = image(FIG / "fig5_arch.png", 20, y - 6.5 - hb, W - 40)
 h = 6.5 + hb + hi + 1.5
 panel(start, h, "2. Аналоги и решение"); y -= h + GAP
 
@@ -112,7 +117,9 @@ concl = NL.join([
 h = min(y - 2, 6 + text(3.5, y - 5.5, concl, WR) + 1)
 panel(y, h, "5. Выводы", color="#ecfdf3")
 
-out = OUT / "Verix_стенд_80x180_анонимный.pdf"
+suffix = "_каз" if LANG == "kk" else ""
+out = OUT / f"Verix_стенд_80x180_анонимный{suffix}.pdf"
 fig.savefig(out)
-fig.savefig(OUT / "Verix_стенд_80x180_превью.png", dpi=14)
+fig.savefig(OUT / f"Verix_стенд_80x180_превью{suffix}.png", dpi=14)
+finish()
 print("ok, free space at bottom (cm):", round(y - h - 2, 1))

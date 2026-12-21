@@ -12,10 +12,11 @@ import qrcode
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
 from docx_helpers import fill
+from tr_kk import tr, LANG, finish
 
 ROOT = Path(__file__).resolve().parents[1]
 R = json.loads(Path(os.environ.get("VX_RESULTS", ROOT / "data/results.json")).read_text(encoding="utf-8"))
-FIG, OUT = ROOT / "fig", Path(os.environ.get("VX_OUT", Path(__file__).parent / "out")); OUT.mkdir(exist_ok=True)
+FIG, OUT = (ROOT / "fig" / "kk" if LANG == "kk" else ROOT / "fig"), Path(os.environ.get("VX_OUT", Path(__file__).parent / "out")); OUT.mkdir(exist_ok=True)
 num = lambda x: str(x).replace(".", ",")
 pf = lambda p: "p < 0,001" if p < 0.001 else f"p = {p:.3f}".replace(".", ",")
 spc, bs = R["spearman_complexity_index"], R["by_stratum"]
@@ -27,6 +28,8 @@ CM = 1 / 2.54
 plt.rcParams.update({"font.family": "DejaVu Sans"})
 fig = plt.figure(figsize=(W * CM, H * CM))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+_ax_text = ax.text
+ax.text = lambda x, y, s, *a, **k: _ax_text(x, y, tr(s), *a, **k)
 BLUE, INK = "#2f6bff", "#0f172a"
 NL = "\n"
 
@@ -37,7 +40,7 @@ def panel(x, y, w, h, title, color="#f1f5ff"):
 
 
 def text(x, y, s, width, size=31, **kw):
-    wrapped = NL.join(textwrap.fill(par, width) for par in fill(s).split(NL))
+    wrapped = NL.join(textwrap.fill(par, width) for par in tr(fill(s)).split(NL))
     ax.text(x, y, wrapped, fontsize=size, va="top", color=INK, linespacing=1.35, **kw)
 
 
@@ -112,7 +115,8 @@ else:
     ax.text(xs[2] + 1.5, bottom + 12, NL.join(["Ограничения: часть метрик индекса видна модели;", "инъекция через README не проверена;", "нужна проверка на проектах школьников."]),
             fontsize=25, color=INK, va="top", linespacing=1.35)
 
-name = "Verix_стенд_анонимный" if ANON else "Verix_стенд"
+name = ("Verix_стенд_анонимный" if ANON else "Verix_стенд") + ("_каз" if LANG == "kk" else "")
 fig.savefig(OUT / f"{name}.pdf")
 fig.savefig(OUT / f"{name}_превью.png", dpi=14)
+finish()
 print("ok")
