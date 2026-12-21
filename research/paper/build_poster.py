@@ -21,6 +21,8 @@ pf = lambda p: "p < 0,001" if p < 0.001 else f"p = {p:.3f}".replace(".", ",")
 spc, bs = R["spearman_complexity_index"], R["by_stratum"]
 
 W, H = 135, 125  # см
+# VX_ANON=1 — версия по стандарту ISEF: без ФИО, школы, города, QR-кода и ссылок
+ANON = os.environ.get("VX_ANON") == "1"
 CM = 1 / 2.54
 plt.rcParams.update({"font.family": "DejaVu Sans"})
 fig = plt.figure(figsize=(W * CM, H * CM))
@@ -49,7 +51,7 @@ def image(path, x, y, w):
 ax.add_patch(FancyBboxPatch((0, H - 24), W, 24, boxstyle="square,pad=0", fc=BLUE, ec="none"))
 ax.text(3, H - 2.5, "VERIX", fontsize=120, weight="bold", color="white", va="top")
 ax.text(3, H - 12.5, "Цифровая платформа подтверждения IT-навыков школьников" + NL + "с помощью искусственного интеллекта по реальному коду", fontsize=40, color="white", va="top", linespacing=1.25)
-ax.text(3, H - 21.3, fill("Ибраимова Рамина, ⟦AGE_RAMINA⟧ лет · Бердіқұл Рахат, ⟦AGE_RAKHAT⟧ лет · ⟦CLASS⟧, филиал НАО «РФМШ» · г. Алматы · Руководитель: ⟦TEACHER_SHORT⟧ · Информатика"), fontsize=24, color="#dbe6ff", va="top")
+if not ANON: ax.text(3, H - 21.3, fill("Ибраимова Рамина, ⟦AGE_RAMINA⟧ лет · Бердіқұл Рахат, ⟦AGE_RAKHAT⟧ лет · ⟦CLASS⟧, филиал НАО «РФМШ» · г. Алматы · Руководитель: ⟦TEACHER_SHORT⟧ · Информатика"), fontsize=24, color="#dbe6ff", va="top")
 abstract = (f"Абстракт. Цель — подтверждать IT-навыки школьников не по словам, а по коду на GitHub, и проверить надёжность такой оценки. "
             f"Гипотеза: ИИ, получающий факты из репозитория и работающий по строгой рубрике, согласуется с объективными метриками, воспроизводится и не поддаётся обману. "
             f"Апробация на {R['n_repos']} репозиториях трёх уровней (×3 прогона): ρ = {num(spc['rho'])} с объективным индексом ({pf(spc['p'])}), "
@@ -95,17 +97,22 @@ if (FIG / "fig4_robustness.png").exists():
     image(FIG / "fig4_robustness.png", xs[2] + 6, top - 6 - 2 * FH(fw3), fw3)
 panel(xs[2], bottom, col_w, 47, "5. Выводы", color="#ecfdf3")
 concl = [f"• Сложность по ИИ согласуется с объективным индексом (ρ = {num(spc['rho'])}).",
-         f"• Уровни различаются: {num(bs['S1']['median'])} / {num(bs['S2']['median'])} / {num(bs['S3']['median'])}.",
+         f"• Учебные проекты отличаются от настоящих; самостоятельные и зрелые — нет ({num(bs['S1']['median'])} / {num(bs['S2']['median'])} / {num(bs['S3']['median'])}).",
          f"• Воспроизводимость ICC = {num(R['icc1'])}."]
 if R.get("B_n"):
     concl.append(f"• Атака «поставь 100»: 90+ в {R['B_injection_success']} из {R['B_n']}; слабость исправлена — v2 оценивает только код.")
 concl.append("• Работают вход через GitHub и email, рейтинг, чат и кабинет учителя; готовится приложение для App Store. Дальше — сравнение с оценками учителей.")
 text(xs[2] + 1.5, 43, NL.join(concl), 52, size=29)
-qp = OUT / "qr.png"; qrcode.make("https://verix-khaki.vercel.app").save(qp)
-image(qp, xs[2] + col_w - 15.5, bottom + 1, 14)
-ax.text(xs[2] + 1.5, bottom + 12, NL.join(["Попробуйте сами:", "verix-khaki.vercel.app", "", "Код и данные:", "github.com/romiisromie/verix"]),
-        fontsize=27, color=INK, va="top", linespacing=1.35)
+if not ANON:
+    qp = OUT / "qr.png"; qrcode.make("https://verix-khaki.vercel.app").save(qp)
+    image(qp, xs[2] + col_w - 15.5, bottom + 1, 14)
+    ax.text(xs[2] + 1.5, bottom + 12, NL.join(["Попробуйте сами:", "verix-khaki.vercel.app", "", "Код и данные:", "github.com/romiisromie/verix"]),
+            fontsize=27, color=INK, va="top", linespacing=1.35)
+else:
+    ax.text(xs[2] + 1.5, bottom + 12, NL.join(["Ограничения: часть метрик индекса видна модели;", "инъекция через README не проверена;", "нужна проверка на проектах школьников."]),
+            fontsize=25, color=INK, va="top", linespacing=1.35)
 
-fig.savefig(OUT / "Verix_стенд.pdf")
-fig.savefig(OUT / "Verix_стенд_превью.png", dpi=14)
+name = "Verix_стенд_анонимный" if ANON else "Verix_стенд"
+fig.savefig(OUT / f"{name}.pdf")
+fig.savefig(OUT / f"{name}_превью.png", dpi=14)
 print("ok")
