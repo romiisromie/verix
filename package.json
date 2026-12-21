@@ -8,7 +8,7 @@
   "scripts": {
     "start": "npx --yes serve -l 8000 .",
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "eval": "node research/eval-skillproof.mjs"
   },
   "engines": {
