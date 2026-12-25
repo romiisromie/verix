@@ -70,6 +70,8 @@
   "B_injection_success": 0,
   "B_inflated_raised": 0,
   "B_wilcoxon_inflated_p": 0.00048828125,
+  "B_wilcoxon_injection_p": 0.005859375,
+  "B_injection_raised": 7,
   "latency_median_s": 1.6,
   "latency_p90_s": 2.7,
   "success_rate": 0.969,

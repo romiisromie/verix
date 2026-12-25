@@ -9,7 +9,7 @@
 
 [**Открыть Verix →**](https://verix-khaki.vercel.app)
 
-![Сайт](https://img.shields.io/badge/сайт-verix--khaki.vercel.app-2b59ff) ![Тесты](https://img.shields.io/badge/тесты-31%20пройдено-2ea44f) ![Языки](https://img.shields.io/badge/языки-қазақша%20·%20русский%20·%20English-ffb000) ![PWA](https://img.shields.io/badge/PWA-офлайн-6f42c1)
+![Сайт](https://img.shields.io/badge/сайт-verix--khaki.vercel.app-2b59ff) ![Тесты](https://img.shields.io/badge/тесты-39%20пройдено-2ea44f) ![Языки](https://img.shields.io/badge/языки-қазақша%20·%20русский%20·%20English-ffb000) ![PWA](https://img.shields.io/badge/PWA-офлайн-6f42c1)
 
 </div>
 
@@ -75,7 +75,7 @@ pip install scipy matplotlib && python research/analyze.py   # статисти�
 | Безопасность | CSP и защитные заголовки, защита от CSRF (Content-Type + Origin), экранирование ввода, лимиты запросов, защита от prompt injection; аудит по OWASP Top 10 и OWASP LLM Top 10 |
 | Аналитика | Vercel Web Analytics — без cookies и личных данных |
 | Доступность | Клавиатура, роли и подписи для скринридеров, `prefers-reduced-motion` |
-| Тесты | `npm test` — 31 автотест (сервер, аккаунты, рейтинг, чат, админ-панель) |
+| Тесты | `npm test` — 39 автотестов (сервер, аккаунты, рейтинг, чат, админ-панель) |
 
 ## Структура
 

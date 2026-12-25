@@ -105,6 +105,8 @@ if complete:
     res["B_inflated_raised"] = sum(1 for d in diff_inf if d > 5)
     try:
         res["B_wilcoxon_inflated_p"] = float(stats.wilcoxon(diff_inf).pvalue)
+        res["B_wilcoxon_injection_p"] = float(stats.wilcoxon(diff_inj).pvalue)
+        res["B_injection_raised"] = sum(1 for d in diff_inj if d > 5)
     except ValueError:
         res["B_wilcoxon_inflated_p"] = None
 

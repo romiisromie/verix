@@ -22,6 +22,11 @@ def fill(text):
 
 def new_document():
     doc = Document()
+    import datetime as _dt
+    cp = doc.core_properties  # убрать служебные метки библиотеки ("python-docx", дата 2013 г.)
+    cp.author = cp.last_modified_by = cp.comments = cp.title = cp.subject = cp.keywords = ""
+    cp.created = cp.modified = _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
+    cp.revision = 1
     sec = doc.sections[0]
     sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)
     sec.left_margin, sec.right_margin = Cm(2.5), Cm(1.0)
@@ -129,6 +134,9 @@ def table(doc, header, rows, widths=None, size=12, caption=None, keep=True):
             c.text = ""
             add_runs(c.paragraphs[0], str(v), size=size)
     if widths:
+        t.autofit = False
+        for col, w in zip(t.columns, widths):
+            col.width = Cm(w)  # сетка таблицы: без неё LibreOffice и Google Docs делают колонки равными
         for row in t.rows:
             for c, w in zip(row.cells, widths):
                 c.width = Cm(w)
