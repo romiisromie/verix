@@ -111,7 +111,7 @@ if R.get("B_n"):
 concl.append("• Работают вход через GitHub и email, рейтинг, чат и кабинет учителя; готовится приложение для App Store. Дальше — сравнение с оценками учителей.")
 text(xs[2] + 1.5, 43, NL.join(concl), 52, size=29)
 if not ANON:
-    qp = OUT / "qr.png"; qrcode.make("https://verix-khaki.vercel.app").save(qp)
+    qp = OUT / "qr.png"; qrcode.make("https://verix-khaki.vercel.app").convert("RGB").save(qp)
     image(qp, xs[2] + col_w - 15.5, bottom + 1, 14)
     ax.text(xs[2] + 1.5, bottom + 12, NL.join(["Попробуйте сами:", "verix-khaki.vercel.app", "", "Код и данные:", "github.com/romiisromie/verix"]),
             fontsize=27, color=INK, va="top", linespacing=1.35)

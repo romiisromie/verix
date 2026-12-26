@@ -65,30 +65,5 @@ if res.get("B_n"):
     ax.grid(axis="y", alpha=.3)
     fig.tight_layout(); fig.savefig(OUT / "fig4_robustness.png"); plt.close(fig)
 
-# 5. Архитектура
-plt.rcParams.update({"font.size": 10})
-fig, ax = plt.subplots(figsize=(9, 5.2)); ax.set_xlim(0, 100); ax.set_ylim(0, 60); ax.axis("off")
-
-
-def box(x, y, w, h, title, lines, color):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6,rounding_size=1.5", fc=color, ec="#334155", lw=1.2))
-    ax.text(x + w / 2, y + h - 2.6, title, ha="center", va="top", weight="bold", fontsize=10.5)
-    ax.text(x + w / 2, y + h - 7.2, "\n".join(lines), ha="center", va="top", fontsize=8.6, linespacing=1.45)
-
-
-def arrow(x1, y1, x2, y2, label=""):
-    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", lw=1.4, color="#334155"))
-    if label:
-        ax.text((x1 + x2) / 2, (y1 + y2) / 2 + 1.4, label, ha="center", fontsize=8, color="#334155")
-
-
-box(2, 8, 28, 46, "Оқушының браузері (PWA)", ["index.html, css/styles.css", "app.js — профиль, SkillProof,", "TalentMatch, рейтингтер", "edupath.js — жол картасы", "game.js — XP, деңгейлер", "enhance.js — офлайн,", "қолжетімділік", "", "Деректер базасы: аккаунттар,", "дағдылар, рейтинг, чат"], "#e0e9ff")
-box(38, 8, 26, 46, "Serverless-функциялар", ["Vercel", "", "/api/skillproof", "  сұранысты тексеру, лимит", "  GitHub деректерін жинау", "  рубрика + JSON-схема", "", "/api/roadmap", "  оқудың 4 кезеңі", "", "ЖИ кілті — тек осында"], "#dcfce7")
-box(72, 33, 26, 21, "GitHub API", ["репозиторий, тілдер,", "файлдар ағашы, коммиттер,", "README, негізгі файлдар"], "#fef3c7")
-box(72, 8, 26, 21, "Groq API", ["gpt-oss-120b моделі", "қатаң JSON-жауап"], "#fde2e7")
-arrow(30.5, 36, 37.5, 36, "POST JSON")
-arrow(37.5, 26, 30.5, 26, "балл, қорытынды")
-arrow(64.5, 44, 71.5, 44, "")
-arrow(64.5, 18, 71.5, 18, "")
-fig.tight_layout(); fig.savefig(OUT / "fig5_arch.png", dpi=170)
+# Схему архитектуры на обоих языках рисует arch.py
 print("ok", sorted(p.name for p in OUT.iterdir()))
