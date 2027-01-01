@@ -1,7 +1,9 @@
 # Сборка iOS-приложения Verix в облаке Codemagic (Mac не нужен) и отправка в TestFlight / App Store Connect.
 # Перед первым запуском (один раз, в Codemagic):
 #   1) Teams → Integrations → Developer Portal → добавить ключ App Store Connect API под именем "Verix ASC".
-#   2) В переменной APP_STORE_APPLE_ID ниже указать Apple ID приложения из App Store Connect (App Information → Apple ID).
+#   2) Приложение verix → Environment variables → секретная переменная CERTIFICATE_PRIVATE_KEY в группе code-signing
+#      (закрытый ключ RSA 2048 в формате PEM). По нему сборка сама создаёт сертификат и профиль Apple.
+#   3) В переменной APP_STORE_APPLE_ID ниже указать Apple ID приложения из App Store Connect (App Information → Apple ID).
 workflows:
   ios-appstore:
     name: Verix iOS → TestFlight
@@ -10,9 +12,8 @@ workflows:
     integrations:
       app_store_connect: Verix ASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: kz.verix.app
+      groups:
+        - code-signing
       vars:
         BUNDLE_ID: kz.verix.app
         APP_STORE_APPLE_ID: 6840626935
@@ -39,8 +40,12 @@ workflows:
           PLIST=mobile/ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Verix" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
-      - name: Подпись (сертификат и профиль Codemagic берёт из App Store Connect сам)
-        script: xcode-project use-profiles
+      - name: Подпись (сертификат и профиль создаются через App Store Connect API)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project mobile/ios/App/App.xcodeproj
       - name: Версия и номер сборки
         script: |
           cd mobile/ios/App
